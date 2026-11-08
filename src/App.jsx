@@ -9,7 +9,7 @@ const EMAIL = "nantezasharitah@gmail.com";
 
 // Get a free key at https://web3forms.com (enter your email, they send you the key).
 // Paste it between the quotes. It is safe to keep in this file.
-const WEB3FORMS_KEY = "PASTE_YOUR_ACCESS_KEY_HERE";
+const WEB3FORMS_KEY = "c370782c-2a61-4e39-b904-7e1010bfd3f5";
 
 const roles = [
   "front-end interfaces people enjoy using.",
@@ -487,7 +487,8 @@ function getAnswer(question) {
   }
 
   if (
-    has(t, ["experience", "experiences", "worked", "intern", "internship", "codveda"])
+    has(t, ["experience", "experiences", "intern", "internship", "codveda"]) &&
+    !has(t, ["project", "projects", "built", "build", "made"])
   ) {
     return {
       text:
@@ -507,7 +508,27 @@ function getAnswer(question) {
     };
   }
 
-  if (has(t, ["project", "projects", "built", "build", "made", "work"])) {
+  // questions like "can she work as a frontend developer?"
+  if (
+    has(t, [
+      "frontend", "front", "backend", "fullstack", "developer", "engineer",
+      "programmer", "coder",
+    ])
+  ) {
+    const front = skills
+      .filter((s) => s.group === "Front-end")
+      .map((s) => s.name)
+      .join(", ");
+    const back = skills
+      .filter((s) => s.group === "Backend & AI")
+      .map((s) => s.name)
+      .join(", ");
+    return {
+      text: `Yes. She has front-end experience from her internship at Codveda Technologies and built the front end of Sukaalife.\nFront-end: ${front}\nBackend & AI: ${back}\nShe's open to internships, junior roles and collaboration.`,
+    };
+  }
+
+  if (has(t, ["project", "projects", "built", "build", "made"])) {
     return {
       text:
         "Her projects:\n" +
