@@ -7,9 +7,20 @@ const GITHUB_URL = "https://github.com/Sharitah-Nanteza";
 const LINKEDIN_URL = "https://www.linkedin.com/in/sharitah-nanteza-3754713a3/";
 const EMAIL = "nantezasharitah@gmail.com";
 
-// Get a free key at https://web3forms.com (enter your email, they send you the key).
+// Phone / WhatsApp. Replace the X's with your number and the buttons appear.
+// Example: for 0772 123 456 use "+256 772 123 456" and "256772123456".
+const PHONE_DISPLAY = "+256 7XX XXX XXX"; // how the number is shown on the page
+const WHATSAPP_NUMBER = "2567XXXXXXXX"; // digits only: 256, then your number without the first 0
+const HAS_PHONE = !WHATSAPP_NUMBER.includes("X");
+
+// Get a free key at https://web3forms.com (it is emailed to you).
 // Paste it between the quotes. It is safe to keep in this file.
-const WEB3FORMS_KEY = "c370782c-2a61-4e39-b904-7e1010bfd3f5";
+const WEB3FORMS_KEY = "PASTE_YOUR_ACCESS_KEY_HERE";
+
+// How your photo is cropped. Change these three numbers to adjust it.
+const PHOTO_ZOOM = 1; // 1 = no zoom, bigger = closer
+const PHOTO_FOCUS_X = 50; // where your face is, left to right (0 to 100)
+const PHOTO_FOCUS_Y = 50; // where your face is, top to bottom (0 to 100)
 
 const roles = [
   "front-end interfaces people enjoy using.",
@@ -141,8 +152,8 @@ const projects = [
       "Built with React and Tailwind CSS, including the USSD phone simulator in the hero and the Ask box.",
     hard: "",
     skills: ["React", "JavaScript", "Tailwind CSS"],
-    link: GITHUB_URL, // replace with this repo's link
-    live: "",
+    link: `${GITHUB_URL}/portfolio`,
+    live: "", // add your Vercel link here after deploying
   },
 ];
 
@@ -245,12 +256,17 @@ function Photo({ className = "" }) {
           SN
         </div>
       ) : (
-        <img
-          src="/profile.jpg"
-          alt="Sharitah Nanteza"
-          onError={() => setFailed(true)}
-          className="relative h-full w-full rounded-full border-2 border-white/30 object-cover"
-        />
+        <div className="relative h-full w-full overflow-hidden rounded-full border-2 border-white/30">
+          <img
+            src="/profile.jpg"
+            alt="Sharitah Nanteza"
+            onError={() => setFailed(true)}
+            className="h-full w-full object-cover"
+            style={{
+              transform: `scale(${PHOTO_ZOOM}) translate(${50 - PHOTO_FOCUS_X}%, ${50 - PHOTO_FOCUS_Y}%)`,
+            }}
+          />
+        </div>
       )}
     </div>
   );
@@ -317,11 +333,10 @@ function buildScreen(path) {
     return { title: "EXPERIENCE", lines, max: 0 };
   }
 
-  return {
-    title: "CONTACT",
-    lines: [`Email: ${EMAIL}`, "", "GitHub: github.com/Sharitah-Nanteza"],
-    max: 0,
-  };
+  const contactLines = [`Email: ${EMAIL}`];
+  if (HAS_PHONE) contactLines.push("", `WhatsApp: ${PHONE_DISPLAY}`);
+  contactLines.push("", "GitHub: github.com/Sharitah-Nanteza");
+  return { title: "CONTACT", lines: contactLines, max: 0 };
 }
 
 function UssdPhone() {
@@ -564,9 +579,16 @@ function getAnswer(question) {
     return { text: "She's based in Kampala, Uganda." };
   }
 
-  if (has(t, ["contact", "email", "reach", "linkedin", "github", "message", "talk"])) {
+  if (
+    has(t, [
+      "contact", "email", "reach", "linkedin", "github", "message", "talk",
+      "whatsapp", "phone", "call", "number",
+    ])
+  ) {
     return {
-      text: `Use the contact form at the bottom of the page, or email ${EMAIL}.`,
+      text: `Use the contact form at the bottom of the page, or email ${EMAIL}.${
+        HAS_PHONE ? ` You can also reach her on WhatsApp: ${PHONE_DISPLAY}.` : ""
+      }`,
     };
   }
 
@@ -1149,8 +1171,31 @@ export default function App() {
                   you're building something that helps real people, or you just
                   have a question, send me a message.
                 </p>
-                <p className="mt-6 font-mono text-sm text-slate-400">{EMAIL}</p>
+                <div className="mt-6 space-y-1 font-mono text-sm text-slate-400">
+                  <p>{EMAIL}</p>
+                  {HAS_PHONE && <p>{PHONE_DISPLAY}</p>}
+                </div>
                 <div className="mt-4 flex flex-wrap gap-3">
+                  {HAS_PHONE && (
+                    <>
+                      <a
+                        href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                          "Hi Sharitah, I found your portfolio and would like to connect."
+                        )}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-xl bg-emerald-400 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-300"
+                      >
+                        Chat on WhatsApp
+                      </a>
+                      <a
+                        href={`tel:+${WHATSAPP_NUMBER}`}
+                        className="rounded-xl border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold hover:border-emerald-400 hover:text-emerald-300"
+                      >
+                        Call
+                      </a>
+                    </>
+                  )}
                   <CopyEmail />
                   <a
                     href={GITHUB_URL}
